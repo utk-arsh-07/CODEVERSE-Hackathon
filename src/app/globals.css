@@ -1,3 +1,130 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+/* ─── AgentBreakr Design Tokens ─── */
+:root {
+  --background: #faf9f7;
+  --foreground: #1a1a1a;
+  --card: #ffffff;
+  --card-foreground: #1a1a1a;
+  --muted: #f5f4f2;
+  --muted-foreground: #6b6b6b;
+  --border: #e5e3df;
+  --input: #e5e3df;
+  --ring: #e8623c;
+  --primary: #e8623c;
+  --primary-foreground: #ffffff;
+  --accent: #f5f0eb;
+  --accent-foreground: #1a1a1a;
+  --success: #16a34a;
+  --success-foreground: #ffffff;
+  --destructive: #dc2626;
+  --destructive-foreground: #ffffff;
+  --sidebar: #1e1e1e;
+  --sidebar-foreground: #e5e5e5;
+  --sidebar-muted: #2a2a2a;
+  --sidebar-border: #333333;
+  --radius: 0.5rem;
+}
+
+@layer utilities {
+  .bg-background { background-color: var(--background); }
+  .bg-background\/80 { background-color: rgba(250, 249, 247, 0.8); }
+  .text-foreground { color: var(--foreground); }
+  .bg-card { background-color: var(--card); }
+  .text-card-foreground { color: var(--card-foreground); }
+  .bg-muted { background-color: var(--muted); }
+  .bg-muted\/20 { background-color: rgba(245, 244, 242, 0.2); }
+  .bg-muted\/30 { background-color: rgba(245, 244, 242, 0.3); }
+  .bg-muted\/50 { background-color: rgba(245, 244, 242, 0.5); }
+  .text-muted-foreground { color: var(--muted-foreground); }
+  .border-border { border-color: var(--border); }
+  .border-input { border-color: var(--input); }
+  .bg-primary { background-color: var(--primary); }
+  .bg-primary\/5 { background-color: rgba(232, 98, 60, 0.05); }
+  .bg-primary\/10 { background-color: rgba(232, 98, 60, 0.1); }
+  .hover\:bg-primary\/90:hover { background-color: rgba(232, 98, 60, 0.9); }
+  .text-primary { color: var(--primary); }
+  .text-primary-foreground { color: var(--primary-foreground); }
+  .border-primary { border-color: var(--primary); }
+  .border-primary\/20 { border-color: rgba(232, 98, 60, 0.2); }
+  .border-primary\/30 { border-color: rgba(232, 98, 60, 0.3); }
+  .hover\:border-primary\/30:hover { border-color: rgba(232, 98, 60, 0.3); }
+  .ring-primary\/20 { --tw-ring-color: rgba(232, 98, 60, 0.2); }
+  .focus\:ring-ring\/20:focus { --tw-ring-color: rgba(232, 98, 60, 0.2); }
+  .focus\:border-ring:focus { border-color: var(--ring); }
+  .bg-accent { background-color: var(--accent); }
+  .hover\:bg-accent:hover { background-color: var(--accent); }
+  .text-accent-foreground { color: var(--accent-foreground); }
+  .text-destructive { color: var(--destructive); }
+  .hover\:text-destructive:hover { color: var(--destructive); }
+  .bg-sidebar { background-color: var(--sidebar); }
+  .text-sidebar-foreground { color: var(--sidebar-foreground); }
+  .text-sidebar-foreground\/60 { color: rgba(229, 229, 229, 0.6); }
+  .text-sidebar-foreground\/70 { color: rgba(229, 229, 229, 0.7); }
+}
+
+/* ─── Base styles ─── */
+* {
+  border-color: var(--border);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: "Inter", "Segoe UI", system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* ─── Scrollbar ─── */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d1d1d1;
+  border-radius: 3px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #b1b1b1;
+}
+
+/* ─── Score ring animation ─── */
+@keyframes score-fill {
+  from {
+    stroke-dashoffset: 283;
+  }
+}
+
+.score-ring {
+  animation: score-fill 1.2s ease-out forwards;
+}
+
+/* ─── Pulse subtle ─── */
+@keyframes pulse-subtle {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+.animate-pulse-subtle {
+  animation: pulse-subtle 2s ease-in-out infinite;
+}
+
+/* ─── Code blocks ─── */
+pre, code {
+  font-family: "JetBrains Mono", "Cascadia Code", ui-monospace, monospace;
+}
+
+pre {
+  background: #1e1e1e;
+  color: #e5e5e5;
+  border-radius: var(--radius);
+  padding: 1rem;
+  overflow-x: auto;
+  font-size: 0.8125rem;
+  line-height: 1.6;
+}
