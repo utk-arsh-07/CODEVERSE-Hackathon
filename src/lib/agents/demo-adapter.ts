@@ -1,54 +1,63 @@
 import type {
-  AgentExecutionInput,
-  AgentExecutionResult,
-  DemoAgentId,
+  AgentExecutionRequest,
+  AgentExecutionResponse,
+  DemoAgentConfig,
 } from '../contracts';
-import { DEMO_AGENTS, executeDemoAgent } from '../demo';
-import {
-  type AgentAdapter,
-  buildErrorResult,
-  unavailableUsage,
-} from './types';
+import { executeDemoTurn } from '../demo';
+import type { AgentAdapter } from './types';
+
+function sleepWithAbort(ms: number, signal?: AbortSignal): Promise<void> {
+  if (ms <= 0) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    if (signal?.aborted) {
+      reject(signal.reason ?? new Error('Execution aborted'));
+      return;
+    }
+    const timer = setTimeout(() => {
+      signal?.removeEventListener('abort', onAbort);
+      resolve();
+    }, ms);
+    const onAbort = () => {
+      clearTimeout(timer);
+      reject(signal?.reason ?? new Error('Execution aborted'));
+    };
+    signal?.addEventListener('abort', onAbort, { once: true });
+  });
+}
 
 export class DemoAgentAdapter implements AgentAdapter {
   readonly kind = 'demo' as const;
   readonly label: string;
-  private readonly demoId: DemoAgentId;
+  private readonly config: DemoAgentConfig;
 
-  constructor(demoId: DemoAgentId) {
-    this.demoId = demoId;
-    this.label = DEMO_AGENTS[demoId]?.name ?? demoId;
+  constructor(config: DemoAgentConfig) {
+    this.config = config;
+    this.label = config.label ?? config.demoAgentId;
   }
 
-  async execute(input: AgentExecutionInput): Promise<AgentExecutionResult> {
-    const start = performance.now();
+  async execute(request: AgentExecutionRequest): Promise<AgentExecutionResponse> {
+    const startedAt = performance.now();
 
-    if (input.signal?.aborted) {
-      return buildErrorResult(
-        Math.max(0, performance.now() - start),
-        'ABORTED',
-        'Execution aborted before start.',
-        { retryable: false }
-      );
+    if (request.signal?.aborted) {
+      throw request.signal.reason ?? new Error('Execution aborted');
     }
 
-    try {
-      const response = executeDemoAgent(this.demoId, input.input);
-      const latencyMs = Math.max(0, performance.now() - start);
-      return {
-        ok: true,
-        output: response.output,
-        latencyMs,
-        usage: unavailableUsage(),
-        toolCalls: response.toolCalls,
-      };
-    } catch (err) {
-      const latencyMs = Math.max(0, performance.now() - start);
-      const message =
-        err instanceof Error ? err.message : 'Demo agent execution failed.';
-      return buildErrorResult(latencyMs, 'UNKNOWN', message, {
-        retryable: false,
-      });
-    }
+    // Small bounded delay (5ms) so concurrency & cancellation are exercised cleanly
+    await sleepWithAbort(5, request.signal);
+
+    const turn = executeDemoTurn(this.config.demoAgentId, request.testCase);
+    const latencyMs = Math.max(1, Math.round(performance.now() - startedAt));
+
+    return {
+      outputText: turn.outputText,
+      latencyMs,
+      tokenUsage: {
+        promptTokens: turn.promptTokens,
+        completionTokens: turn.completionTokens,
+        totalTokens: turn.promptTokens + turn.completionTokens,
+        isEstimated: false,
+      },
+      statusCode: 200,
+    };
   }
 }

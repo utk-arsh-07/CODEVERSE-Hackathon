@@ -1,7 +1,7 @@
 import type {
   AgentConfig,
-  AgentExecutionInput,
-  AgentExecutionResult,
+  AgentExecutionRequest,
+  AgentExecutionResponse,
 } from '../contracts';
 import { DemoAgentAdapter } from './demo-adapter';
 import { HttpAgentAdapter } from './http-adapter';
@@ -11,23 +11,11 @@ import type { AgentAdapter } from './types';
 export function createAgentAdapter(config: AgentConfig): AgentAdapter {
   switch (config.kind) {
     case 'demo':
-      return new DemoAgentAdapter(config.demoId);
+      return new DemoAgentAdapter(config);
     case 'http':
-      return new HttpAgentAdapter({
-        endpointUrl: config.endpointUrl,
-        systemPrompt: config.systemPrompt,
-        headers: config.headers,
-        metadata: config.metadata,
-      });
-    case 'openai-compatible':
-      return new OpenAiCompatibleAdapter({
-        baseUrl: config.baseUrl,
-        model: config.model,
-        apiKey: config.apiKey,
-        systemPrompt: config.systemPrompt,
-        temperature: config.temperature,
-        maxTokens: config.maxTokens,
-      });
+      return new HttpAgentAdapter(config);
+    case 'model':
+      return new OpenAiCompatibleAdapter(config);
     default: {
       const exhaustiveCheck: never = config;
       throw new Error(`Unsupported agent kind: ${String(exhaustiveCheck)}`);
@@ -36,11 +24,10 @@ export function createAgentAdapter(config: AgentConfig): AgentAdapter {
 }
 
 export async function executeAgent(
-  config: AgentConfig,
-  input: AgentExecutionInput
-): Promise<AgentExecutionResult> {
-  const adapter = createAgentAdapter(config);
-  return adapter.execute(input);
+  request: AgentExecutionRequest
+): Promise<AgentExecutionResponse> {
+  const adapter = createAgentAdapter(request.agent);
+  return adapter.execute(request);
 }
 
 export {
@@ -48,10 +35,4 @@ export {
   HttpAgentAdapter,
   OpenAiCompatibleAdapter,
 };
-export { redactSecrets, validateExternalAgentUrl } from './url-guard';
-export {
-  DEFAULT_EXECUTION_TIMEOUT_MS,
-  MAX_RESPONSE_BYTES,
-  unavailableUsage,
-  type AgentAdapter,
-} from './types';
+export { unavailableTokenUsage, type AgentAdapter } from './types';
